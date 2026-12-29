@@ -19,9 +19,12 @@ class TestDeleteCourier:
         assert response.status_code == 404
         assert r['message'] == data.delete_courier_without_id_message
 
-    @allure.title('Негативная проверка удаления курьера, невалидный id')
-    def test_delete_courier_invalid_id(self, requests_object):
-        id_courier = '33333'
+    @allure.title('Негативная проверка удаления курьера, повторное удаление своего тестового курьера')
+    def test_delete_courier_invalid_id(self, id_courier, requests_object):
+        first_response = requests_object.delete_courier(id_courier)
+        assert first_response.status_code == 200
+        assert first_response.json()['ok'] is True
+
         response = requests_object.delete_courier(id_courier)
         r = response.json()
 

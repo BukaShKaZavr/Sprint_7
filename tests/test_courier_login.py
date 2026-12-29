@@ -1,6 +1,5 @@
 import allure
 import pytest
-import api_methods
 import data
 
 
@@ -19,13 +18,13 @@ class TestCourierLogin:
         assert r['id']
 
     @allure.title('Негативная проверка логина курьера с отсутствием данных в полях')
-    @pytest.mark.parametrize("creds_login",
-                             [
-                                 {'login': api_methods.register_new_courier_and_return_login_password()[0], 'password': ''},
-                                 {'login': '', 'password': api_methods.register_new_courier_and_return_login_password()[1]}
-                             ])
-    def test_login_failure(self, creds_login, requests_object):
-        payload = creds_login
+    @pytest.mark.parametrize("field", ["login", "password"])
+    def test_login_failure(self, field, create_and_delete_courier, requests_object):
+        payload = {
+            'login': create_and_delete_courier[0],
+            'password': create_and_delete_courier[1]
+        }
+        payload[field] = ''
         response = requests_object.login_courier(payload)
         r = response.json()
 
@@ -33,13 +32,13 @@ class TestCourierLogin:
         assert r['message'] == data.login_not_all_fields_message
 
     @allure.title('Негативная проверка логина курьера с невалидными данными')
-    @pytest.mark.parametrize("creds_login",
-                             [
-                                 {'login': api_methods.register_new_courier_and_return_login_password()[0], 'password': 'fjsdfkjgs'},
-                                 {'login': 'oisdfoisdff', 'password': api_methods.register_new_courier_and_return_login_password()[1]}
-                             ])
-    def test_login_incorrect_field(self, creds_login, requests_object):
-        payload = creds_login
+    @pytest.mark.parametrize("field", ["login", "password"])
+    def test_login_incorrect_field(self, field, create_and_delete_courier, requests_object):
+        payload = {
+            'login': create_and_delete_courier[0],
+            'password': create_and_delete_courier[1]
+        }
+        payload[field] = payload[field] + 'x'
         response = requests_object.login_courier(payload)
         r = response.json()
 
